@@ -44,7 +44,7 @@ set_target_properties(
     openthread-cc2538
     PROPERTIES
         C_STANDARD 99
-        CXX_STANDARD 11
+        CXX_STANDARD 17
 )
 
 target_link_libraries(openthread-cc2538
