@@ -64,6 +64,14 @@ target_compile_options(openthread-cc2538 PRIVATE
     ${OT_CFLAGS}
 )
 
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 12)
+    # CC2538 places the ROM API table in page 0 (0x00000048), so disable GCC 12+'s
+    # default min-pagesize=4096 assumption to avoid false -Warray-bounds warnings.
+    target_compile_options(openthread-cc2538 PRIVATE
+        $<$<COMPILE_LANGUAGE:C>:--param=min-pagesize=0>
+    )
+endif()
+
 target_include_directories(openthread-cc2538 PRIVATE
     ${OT_PUBLIC_INCLUDES}
     ${PROJECT_SOURCE_DIR}/openthread/examples/platforms

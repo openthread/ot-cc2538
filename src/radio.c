@@ -32,6 +32,8 @@
  *
  */
 
+#include <inttypes.h>
+
 #include <openthread/config.h>
 #include <openthread/platform/alarm-milli.h>
 #include <openthread/platform/diag.h>
@@ -184,7 +186,7 @@ void enableReceiver(void)
 {
     if (!sIsReceiverEnabled)
     {
-        otLogInfoPlat("Enabling receiver", NULL);
+        otLogInfoPlat("Enabling receiver");
 
         // flush rxfifo
         HWREG(RFCORE_SFR_RFST) = RFCORE_SFR_RFST_INSTR_FLUSHRX;
@@ -200,7 +202,7 @@ void disableReceiver(void)
 {
     if (sIsReceiverEnabled)
     {
-        otLogInfoPlat("Disabling receiver", NULL);
+        otLogInfoPlat("Disabling receiver");
 
         while (HWREG(RFCORE_XREG_FSMSTAT1) & RFCORE_XREG_FSMSTAT1_TX_ACTIVE);
 
@@ -396,7 +398,7 @@ void cc2538RadioInit(void)
 #endif // OPENTHREAD_CONFIG_CC2592_USE_HGM
 #endif // OPENTHREAD_CONFIG_CC2538_WITH_CC2592
 
-    otLogInfoPlat("Initialized", NULL);
+    otLogInfoPlat("Initialized");
 }
 
 #if OPENTHREAD_CONFIG_CC2538_WITH_CC2592 && OPENTHREAD_CONFIG_CC2592_USE_HGM
@@ -438,7 +440,7 @@ otError otPlatRadioEnable(otInstance *aInstance)
 {
     if (!otPlatRadioIsEnabled(aInstance))
     {
-        otLogDebgPlat("State=OT_RADIO_STATE_SLEEP", NULL);
+        otLogDebgPlat("State=OT_RADIO_STATE_SLEEP");
         sState = OT_RADIO_STATE_SLEEP;
     }
 
@@ -449,7 +451,7 @@ otError otPlatRadioDisable(otInstance *aInstance)
 {
     if (otPlatRadioIsEnabled(aInstance))
     {
-        otLogDebgPlat("State=OT_RADIO_STATE_DISABLED", NULL);
+        otLogDebgPlat("State=OT_RADIO_STATE_DISABLED");
         sState = OT_RADIO_STATE_DISABLED;
     }
 
@@ -464,7 +466,7 @@ otError otPlatRadioSleep(otInstance *aInstance)
 
     if (sState == OT_RADIO_STATE_SLEEP || sState == OT_RADIO_STATE_RECEIVE)
     {
-        otLogDebgPlat("State=OT_RADIO_STATE_SLEEP", NULL);
+        otLogDebgPlat("State=OT_RADIO_STATE_SLEEP");
         error  = OT_ERROR_NONE;
         sState = OT_RADIO_STATE_SLEEP;
         disableReceiver();
@@ -481,7 +483,7 @@ otError otPlatRadioReceive(otInstance *aInstance, uint8_t aChannel)
 
     if (sState != OT_RADIO_STATE_DISABLED)
     {
-        otLogDebgPlat("State=OT_RADIO_STATE_RECEIVE", NULL);
+        otLogDebgPlat("State=OT_RADIO_STATE_RECEIVE");
 
         error  = OT_ERROR_NONE;
         sState = OT_RADIO_STATE_RECEIVE;
@@ -546,7 +548,7 @@ otError otPlatRadioTransmit(otInstance *aInstance, otRadioFrame *aFrame)
             }
             else
             {
-                otLogCritPlat("Radio is stuck!!! FSMSTAT0=0x%08x FSMSTAT1=0x%08x RFERRF=0x%08x",
+                otLogCritPlat("Radio is stuck!!! FSMSTAT0=0x%08" PRIx32 " FSMSTAT1=0x%08" PRIx32 " RFERRF=0x%08" PRIx32,
                               HWREG(RFCORE_XREG_FSMSTAT0), HWREG(RFCORE_XREG_FSMSTAT1), HWREG(RFCORE_SFR_RFERRF));
                 i = 1000000;
             }
@@ -558,12 +560,12 @@ otError otPlatRadioTransmit(otInstance *aInstance, otRadioFrame *aFrame)
             {
                 if (HWREG(RFCORE_SFR_RFERRF) & RFCORE_SFR_RFERRF_RXOVERF)
                 {
-                    otLogCritPlat("RX Buffer Overflow detected", NULL);
+                    otLogCritPlat("RX Buffer Overflow detected");
                 }
 
                 if (HWREG(RFCORE_SFR_RFERRF) & RFCORE_SFR_RFERRF_RXABO)
                 {
-                    otLogCritPlat("Aborted RX detected", NULL);
+                    otLogCritPlat("Aborted RX detected");
                 }
 
                 // Flush the RX buffer
@@ -574,7 +576,7 @@ otError otPlatRadioTransmit(otInstance *aInstance, otRadioFrame *aFrame)
             // Check for idle state.  After flushing the RX buffer, we may wind up here.
             if (!(HWREG(RFCORE_XREG_FSMSTAT1) & (RFCORE_XREG_FSMSTAT1_TX_ACTIVE | RFCORE_XREG_FSMSTAT1_RX_ACTIVE)))
             {
-                otLogCritPlat("Idle state detected", NULL);
+                otLogCritPlat("Idle state detected");
 
                 // In this case, the state of our driver mis-matches our state.  So force
                 // matters by clearing our channel variable and calling setChannel.  This
@@ -979,8 +981,8 @@ int8_t findSrcMatchAvailEntry(bool aShort)
     uint32_t shortEnableStatus = getSrcMatchEntriesEnableStatus(true);
     uint32_t extEnableStatus   = getSrcMatchEntriesEnableStatus(false);
 
-    otLogDebgPlat("Short enable status: 0x%x", shortEnableStatus);
-    otLogDebgPlat("Ext enable status: 0x%x", extEnableStatus);
+    otLogDebgPlat("Short enable status: 0x%" PRIx32, shortEnableStatus);
+    otLogDebgPlat("Ext enable status: 0x%" PRIx32, extEnableStatus);
 
     if (aShort)
     {
@@ -1152,7 +1154,7 @@ void otPlatRadioClearSrcMatchShortEntries(otInstance *aInstance)
     uint32_t *addrEn         = (uint32_t *)RFCORE_XREG_SRCSHORTEN0;
     uint32_t *addrAutoPendEn = (uint32_t *)RFCORE_FFSM_SRCSHORTPENDEN0;
 
-    otLogDebgPlat("Clear ShortAddr entries", NULL);
+    otLogDebgPlat("Clear ShortAddr entries");
 
     for (uint8_t i = 0; i < RFCORE_XREG_SRCMATCH_ENABLE_STATUS_SIZE; i++)
     {
@@ -1168,7 +1170,7 @@ void otPlatRadioClearSrcMatchExtEntries(otInstance *aInstance)
     uint32_t *addrEn         = (uint32_t *)RFCORE_XREG_SRCEXTEN0;
     uint32_t *addrAutoPendEn = (uint32_t *)RFCORE_FFSM_SRCEXTPENDEN0;
 
-    otLogDebgPlat("Clear ExtAddr entries", NULL);
+    otLogDebgPlat("Clear ExtAddr entries");
 
     for (uint8_t i = 0; i < RFCORE_XREG_SRCMATCH_ENABLE_STATUS_SIZE; i++)
     {
